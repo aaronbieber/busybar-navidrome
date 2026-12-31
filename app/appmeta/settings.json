@@ -1,0 +1,15 @@
+{
+    "format_version": 1,
+    "version": 1,
+    "fields": {
+        "url": { "type": "string", "label": "Navidrome URL", "default": "", "max_length": 128,
+                 "description": "As the Bar reaches it, e.g. http://192.168.1.10:4533" },
+        "user": { "type": "string", "label": "User", "default": "", "max_length": 64,
+                  "description": "Whose playback to show" },
+        "token": { "type": "string", "label": "Token", "default": "", "max_length": 64, "sensitive": true,
+                   "description": "Set by login.py" },
+        "salt": { "type": "string", "label": "Salt", "default": "", "max_length": 64,
+                  "description": "Set by login.py" },
+        "artist_color": { "type": "color", "label": "Artist color", "default": "#4CBAFF" }
+    }
+}
