@@ -3,6 +3,8 @@
 A "now playing" app for the [BUSY Bar](https://busy.app): the title, artist and progress of the track
 you are listening to on your [Navidrome](https://www.navidrome.org) server.
 
+![The screen: a track title, its artist, and the progress line](docs/screen.png)
+
 - **Title and artist**, scrolling when they are too long for the screen, with a fade
   at the right edge.
 - **A progress line** along the bottom, with a glint running along the played part.
