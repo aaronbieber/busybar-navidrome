@@ -8,7 +8,7 @@ you are listening to on your [Navidrome](https://www.navidrome.org) server.
 - **A transition** when the track changes: a wave sweeps across the screen and leaves sparks behind.
 - **Paused:** everything dims and the glint stops. **Nothing playing:** the screen says so.
 
-The app runs on the Bar and asks Navidrome directly every two seconds. There is no other service to run.
+The app runs on the Bar and asks Navidrome directly twice a second. There is no other service to run.
 
 ## Requirements
 

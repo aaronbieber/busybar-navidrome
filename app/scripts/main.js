@@ -3,6 +3,7 @@ var APP = "app.local.navidrome";
 var DRAW = "http://localhost/api/display/draw";
 var WIDTH = 72;
 var GRACE_MS = 10000;
+var POLL_MS = 500;
 
 var settings = null;
 var sent = {};          // element id -> what the Bar has, so only changes are redrawn
@@ -166,7 +167,7 @@ function start(doc) {
     lastReply = Date.now();
     return show("message", messageElements("connecting...", "#FF8000FF")).then(function () {
         if (quitting) { return; }
-        timer = setInterval(poll, 2000);
+        timer = setInterval(poll, POLL_MS);
         poll();
     });
 }

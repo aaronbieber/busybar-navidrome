@@ -59,6 +59,7 @@ async function step(now) {
 
     drawn = await step([{ ...song, id: "2", title: "Two" }]);
     assert.deepStrictEqual(drawn.seen, ["wipe", "bar+rest+title+artist"]);
+    assert.strictEqual(drawn.element("title").text, "Two");
 
     assert.deepStrictEqual((await step([])).seen, ["clear", "msg"]);
     assert.deepStrictEqual((await step([song])).seen, ["clear", "bar+rest+title+artist"]);
