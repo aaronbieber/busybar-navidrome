@@ -47,7 +47,7 @@ async function step(now) {
     await settle();
 
     let drawn = await step([{ ...song, username: "someone else" }, song]);
-    assert.deepStrictEqual(drawn.seen, ["clear", "bar+rest+title+artist"]);
+    assert.deepStrictEqual(drawn.seen, ["clear", "bar+rest+title+artist+title-fade0+title-fade1+title-fade2+title-fade3+title-fade4+artist-fade0+artist-fade1+artist-fade2+artist-fade3+artist-fade4"]);
     assert.strictEqual(drawn.element("title").text, "Cafe \"One\"");
     assert.strictEqual(drawn.element("rest").x, 36);
 
@@ -62,6 +62,18 @@ async function step(now) {
     assert.strictEqual(drawn.element("title").text, "Two");
 
     assert.deepStrictEqual((await step([])).seen, ["clear", "msg"]);
-    assert.deepStrictEqual((await step([song])).seen, ["clear", "bar+rest+title+artist"]);
+    assert.deepStrictEqual((await step([song])).seen, ["clear", "bar+rest+title+artist+title-fade0+title-fade1+title-fade2+title-fade3+title-fade4+artist-fade0+artist-fade1+artist-fade2+artist-fade3+artist-fade4"]);
+    // Two scrolling lines get loops of the same length; a lone one keeps the normal rest.
+    drawn = await step([{ ...song, id: "3", title: "A".repeat(20), artist: "b".repeat(40) }]);
+    const loop = (id, distance) => Math.round(distance / 15 * 1000 + drawn.element(id).scroll_repeat_delay);
+    assert.strictEqual(loop("title", 135), loop("artist", 166));
+    // Only a scrolling line gets the fade.
+    assert.strictEqual(drawn.element("title-fade4").fill_colors[0], "#000000F3");
+    drawn = await step([{ ...song, id: "4", title: "A".repeat(20), artist: "b" }]);
+    assert.strictEqual(drawn.element("title").scroll_repeat_delay, 4000);
+    assert.strictEqual(drawn.element("title").scroll_start_delay, 4000);
+    assert.strictEqual(drawn.element("artist-fade4").fill_colors[0], "#00000000");
+    drawn = await step([{ ...song, id: "5", artist: "Delerium \u2022 Sarah McLachlan" }]);
+    assert.strictEqual(drawn.element("artist").text, "Delerium, Sarah McLachlan");
     console.log("app: ok");
 })().catch((error) => { console.error(error); process.exit(1); });

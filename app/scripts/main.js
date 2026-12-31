@@ -4,6 +4,13 @@ var DRAW = "http://localhost/api/display/draw";
 var WIDTH = 72;
 var GRACE_MS = 10000;
 var POLL_MS = 500;
+var SCROLL_RATE = 900;  // pixels per minute
+
+// Width in pixels of each character from " " to "~" (as its code minus 48), from the Bar's fonts.
+var WIDTHS = {
+    condensed: "53466872334634455555555555234646866666666456586666666668666353654555555554454655554555666554346",
+    small: "22464552334423234344444444234444555555555245465555554546444333444444443442342644443434464444245"
+};
 
 var settings = null;
 var sent = {};          // element id -> what the Bar has, so only changes are redrawn
@@ -25,7 +32,8 @@ var PLAIN = {
 
 function ascii(text) {
     var out = "";
-    var s = String(text || "");
+    // Navidrome joins several artists with a bullet.
+    var s = String(text || "").replace(/ \u2022 /g, ", ");
     for (var i = 0; i < s.length; i++) {
         var c = s.charAt(i);
         if (c >= " " && c <= "~") { out += c; continue; }
@@ -40,25 +48,67 @@ function ascii(text) {
 
 function text(id, value, font, y, color) {
     return { id: id, type: "text", text: ascii(value), font: font, x: 0, y: y, align: "top_left",
-             color: color, width: WIDTH, scroll_rate: 900, scroll_start_delay: 1500,
-             scroll_repeat_delay: 2000, z_index: 2 };
+             color: color, width: WIDTH, scroll_rate: SCROLL_RATE, z_index: 2 };
+}
+
+function textWidth(value, font) {
+    var total = 0;
+    for (var i = 0; i < value.length; i++) { total += WIDTHS[font].charCodeAt(value.charCodeAt(i) - 32) - 48; }
+    return total;
+}
+
+// Fades the last five pixels of a line that scrolls; clear when the line fits. The steps are
+// uneven because the LEDs look brighter than their numbers: white comes out as 190, 128, 64, 28, 12.
+var FADE = ["41", "7F", "BF", "E3", "F3"];
+
+function fade(id, line, y, height) {
+    var scrolls = textWidth(line.text, line.font) > WIDTH;
+    return FADE.map(function (alpha, i) {
+        return { id: id + i, type: "rectangle", x: WIDTH - FADE.length + i, y: y, width: 1,
+                 height: height, align: "top_left", fill: "solid",
+                 fill_colors: [scrolls ? "#000000" + alpha : "#00000000"], border_width: 0, z_index: 3 };
+    });
+}
+
+// A loop covers the text plus three spaces. When both lines scroll, the shorter one rests longer,
+// so that both loops are the same length and always start together.
+function syncScroll(lines, pause) {
+    for (var k = 0; k < lines.length; k++) {
+        lines[k].scroll_start_delay = pause;
+        lines[k].scroll_repeat_delay = pause;
+    }
+    var distances = [];
+    for (var i = 0; i < lines.length; i++) {
+        var width = textWidth(lines[i].text, lines[i].font);
+        if (width <= WIDTH) { return; }
+        distances.push(width + 3 * textWidth(" ", lines[i].font));
+    }
+    var longest = Math.max.apply(Math, distances);
+    for (var j = 0; j < lines.length; j++) {
+        lines[j].scroll_repeat_delay = pause +
+            Math.round((longest - distances[j]) * 60000 / SCROLL_RATE);
+    }
 }
 
 function trackElements(track) {
     var paused = track.state === "paused";
+    var pause = (settings.scroll_pause || 4) * 1000;  // before scrolling and between loops
     var color = settings.artist_color || "#4CBAFF";
     if (color.length === 7) { color += "FF"; }
     var done = track.duration > 0 ? (track.positionMs || 0) / (track.duration * 1000) : 0;
     var filled = Math.max(0, Math.min(WIDTH - 1, Math.round(done * WIDTH)));
+    var title = text("title", track.title, "condensed", -1, paused ? "#808080FF" : "#FFFFFFFF");
+    var artist = text("artist", track.artist, "small", 7, paused ? "#606060FF" : color);
+    syncScroll([title, artist], pause);
     return [
         // The shimmer runs the whole width; the mask hides what has not been played yet.
         { id: "bar", type: "animation", path: paused ? "paused.anim" : "shimmer.anim", loop: true,
           x: 0, y: 15, align: "top_left", z_index: 0 },
         { id: "rest", type: "rectangle", x: filled, y: 15, width: WIDTH - filled, height: 1,
           align: "top_left", fill: "solid", fill_colors: ["#282828FF"], border_width: 0, z_index: 1 },
-        text("title", track.title, "normal", -1, paused ? "#808080FF" : "#FFFFFFFF"),
-        text("artist", track.artist, "small", 7, paused ? "#606060FF" : color)
-    ];
+        title,
+        artist
+    ].concat(fade("title-fade", title, 0, 8), fade("artist-fade", artist, 8, 7));
 }
 
 function wipe() {

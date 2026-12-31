@@ -10,6 +10,8 @@
                    "description": "Set by login.py" },
         "salt": { "type": "string", "label": "Salt", "default": "", "max_length": 64,
                   "description": "Set by login.py" },
-        "artist_color": { "type": "color", "label": "Artist color", "default": "#4CBAFF" }
+        "artist_color": { "type": "color", "label": "Artist color", "default": "#4CBAFF" },
+        "scroll_pause": { "type": "integer", "label": "Scroll pause (s)", "default": 4,
+                          "min": 1, "max": 30 }
     }
 }

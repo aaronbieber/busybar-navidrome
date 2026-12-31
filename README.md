@@ -3,7 +3,8 @@
 A "now playing" app for the [BUSY Bar](https://busy.app): the title, artist and progress of the track
 you are listening to on your [Navidrome](https://www.navidrome.org) server.
 
-- **Title and artist**, scrolling when they are too long for the screen.
+- **Title and artist**, scrolling when they are too long for the screen, with a fade
+  at the right edge.
 - **A progress line** along the bottom, with a glint running along the played part.
 - **A transition** when the track changes: a wave sweeps across the screen and leaves sparks behind.
 - **Paused:** everything dims and the glint stops. **Nothing playing:** the screen says so.
@@ -43,6 +44,7 @@ Edit them in the Bar's web interface, under **Apps**. The app reads them when it
 | User | Whose playback to show |
 | Token, Salt | Set by `login.py` |
 | Artist color | Color of the artist's name |
+| Scroll pause (s) | How long long lines rest before scrolling and between loops (default 4) |
 
 The progress line and transition are drawn when the app is built. To change their colors or timing, edit
 `anims.py` and run `./build.sh` again. If you change `COVERED` there, change `COVERED_MS` in
@@ -66,7 +68,7 @@ The progress line and transition are drawn when the app is built. To change thei
 | `nothing playing` | Nothing is playing for that user, or your player does not report it |
 
 Text is shown in ASCII, because the Bar's fonts have nothing else. Common accented letters lose their
-accents; other characters show as `?`.
+accents; other characters show as `?`. Several artists are separated with commas.
 
 ## Development
 
